@@ -37,7 +37,15 @@ export class ApiError extends Error {
   constructor(message: string, public status: number, public code?: string) { super(message); }
 }
 
-export async function api<T = any>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
+/** Start-up: the saved sign-in is read from storage first (store/session.tsx). Screens open at the same time, so every
+ *  request waits until that is done - otherwise the first request goes out without the sign-in and the server answers
+ *  "Authentication credentials were not provided". The session marks it done (always, even when reading fails). */
+let markSessionRestored: () => void = () => {};
+const sessionRestored = new Promise<void>((resolve) => { markSessionRestored = resolve; });
+export const sessionRestoreDone = () => markSessionRestored();
+
+export async function api<T = any>(path: string, opts: { method?: string; body?: unknown; early?: boolean } = {}): Promise<T> {
+  if (!opts.early) await sessionRestored;   // `early`: only the start-up check itself, which must not wait for itself
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (token) headers.Authorization = `Shopper ${token}`;
   const controller = new AbortController();

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { api, keep, setToken } from "../services/api";
+import { api, keep, sessionRestoreDone, setToken } from "../services/api";
 
 export type Shopper = { id: number; name: string; phone: string; email?: string; username?: string };
 type Ctx = {
@@ -20,9 +20,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       try {
         const t = await keep.get("token");
         const saved = await keep.get("shopper");
+        if (t && saved) setToken(t);
+        sessionRestoreDone();   // the sign-in is attached from here on: waiting screens may now load
         if (t && saved) {
-          setToken(t);
-          try { setShopper(await api<Shopper>("/store/auth/me/")); }
+          try { setShopper(await api<Shopper>("/store/auth/me/", { early: true })); }
           catch (e: any) {
             if (e?.status === 401) { setToken(null); await keep.del("token"); await keep.del("shopper"); }
             else setShopper(JSON.parse(saved)); // no internet: stay signed in
@@ -31,6 +32,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       } catch {
         setToken(null);   // saved sign-in could not be read: start signed out (the login screen shows)
       } finally {
+        sessionRestoreDone();   // always (calling it twice is harmless), so no request waits forever
         setReady(true);   // always: otherwise the sign-in check never runs
       }
     })();
