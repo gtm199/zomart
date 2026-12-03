@@ -1,8 +1,10 @@
-# Paid setup: always-on server, a real database and a small disk for uploaded images.
+# Paid setup: always-on server (Starter) and a paid database (basic-256mb), both in Singapore.
+# Product images live on Cloudinary (CLOUDINARY_URL), so the server needs no disk: the container's own files are
+# wiped on every deploy, which is fine because nothing is stored there.
 databases:
   - name: kirana-db
-    #plan: basic-256mb        # use "free" only for a short test: free databases are deleted after 30 days
-    plan: free                 # use "free" only for a short test: free databases are deleted after 30 days
+    plan: basic-256mb        # use "free" only for a short test: free databases are deleted after 30 days
+    #plan: free                 # use "free" only for a short test: free databases are deleted after 30 days
     region: singapore        # the closest Render region to India
     databaseName: grocery_saas
     user: grocery
@@ -12,18 +14,15 @@ services:
     name: kirana-api
     runtime: docker
     region: singapore
-    #plan: starter            # use "free" only for a test: it sleeps when idle
-    plan: free                 # use "free" only for a short test: free services are deleted after 30 days
+    plan: starter            # use "free" only for a test: it sleeps when idle
+    #plan: free                 # use "free" only for a short test: free services are deleted after 30 days
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     dockerCommand: sh /app/entrypoint.sh uvicorn config.asgi:application --host 0.0.0.0 --port 8000 --workers 1 --proxy-headers --access-log
     #dockerCommand: sh ./entrypoint.sh gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --timeout 60
     #dockerCommand: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --timeout 60
     healthCheckPath: /api/v1/health/
-    #disk:                    # remove this block for a free test (free services cannot have a disk)
-     # name: media
-     # mountPath: /var/data
-     # sizeGB: 1
+    # No disk: uploaded images go to Cloudinary (see CLOUDINARY_URL below).
     envVars:
       - key: PORT
         value: "8000"
@@ -37,8 +36,6 @@ services:
         value: "300"
       - key: AUTO_MAKEMIGRATIONS
         value: "0"
-     # - key: MEDIA_ROOT        # remove this line too for a free test
-     #   value: /var/data/media
       - key: NEW_SHOPS_NEED_APPROVAL
         value: "0"
       - key: POSTGRES_HOST
@@ -70,6 +67,9 @@ services:
         sync: false
       - key: SENTRY_DSN
         sync: false
+      # Email for password-reset codes: set BREVO_API_KEY (sent over HTTPS - recommended), or the EMAIL_* lines (SMTP).
+      - key: BREVO_API_KEY
+        sync: false
       - key: EMAIL_HOST
         sync: false
       - key: EMAIL_PORT
@@ -80,7 +80,12 @@ services:
         sync: false
       - key: DEFAULT_FROM_EMAIL
         sync: false
+      # Product images: cloudinary://<api_key>:<api_secret>@<cloud_name> (Cloudinary dashboard). Required - without it
+      # uploads would go to the container and be lost at the next deploy.
       - key: CLOUDINARY_URL
+        sync: false
+      # Optional: the cloud name alone. Not needed when CLOUDINARY_URL is set (the name is read from it).
+      - key: CLOUDINARY_CLOUD_NAME
         sync: false
       - key: FORWARDED_ALLOW_IPS
         value: "*"
@@ -96,7 +101,7 @@ services:
     staticPublishPath: dist
     envVars:
       - key: EXPO_PUBLIC_API_URL
-        value: /api/v1             # Render asks for it: https://kirana-api-rstp.onrender.com/api/v1
+        value: /api/v1             # same-site path; the /api/* rewrite below forwards it to kirana-api
     routes: 
       - type: rewrite
         source: /api/*
