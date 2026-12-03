@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { showAlert } from "../services/dialog";
 import { api } from "../services/api";
 import type { Point } from "./LocationPicker";
 import { Button, Chip, Err, Input, Muted, colors } from "./ui";
@@ -66,7 +67,7 @@ export default function SavedAddresses({ address, point, onAddress, onPick, onMa
     } catch (e: any) { setErr(e.message); }
   };
 
-  const remove = (a: Saved) => Alert.alert("Remove address?", `Remove "${a.label}" from your saved addresses?`, [
+  const remove = (a: Saved) => showAlert("Remove address?", `Remove "${a.label}" from your saved addresses?`, [
     { text: "Cancel", style: "cancel" },
     { text: "Remove", style: "destructive", onPress: async () => {
       try {

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState } from "react";
-import { Alert } from "react-native";
+import { showAlert } from "../services/dialog";
 
 export type Line = { id: number; name: string; price: string; unit: string; loose: boolean; image: string; qty: number };
 //export type Line = { id: number; name: string; price: string; unit: string; loose: boolean; qty: number };
@@ -26,7 +26,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
   const setQty = (s: CartShop, p: Omit<Line, "qty">, qty: number) => {
     if (shop && shop.id !== s.id && lines.length > 0) {
-      Alert.alert("Start a new basket?", `Your basket has items from ${shop.name}. Adding from ${s.name} will empty it.`, [
+      showAlert("Start a new basket?", `Your basket has items from ${shop.name}. Adding from ${s.name} will empty it.`, [
         { text: "Keep my basket", style: "cancel" },
         { text: "Start new basket", onPress: () => { setLines([]); apply(s, p, qty); } },
       ]);

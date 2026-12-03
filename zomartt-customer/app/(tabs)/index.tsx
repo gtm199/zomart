@@ -1,6 +1,7 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useRef, useState } from "react";
-import { Alert, FlatList, Text, View } from "react-native";
+import { FlatList, Text, View } from "react-native";
+import { showAlert } from "../../services/dialog";
 import { Button, Card, Err, Input, Muted, Screen, colors } from "../../components/ui";
 import { api } from "../../services/api";
 
@@ -71,7 +72,7 @@ export default function MyShops() {
   };
   const clearSearch = () => { latest.current++; setSearch(""); setFound([]); setSearched(false); };
 
-  const remove = (s: Shop) => Alert.alert("Remove shop?", `Remove ${s.name} from My shops? Your orders and credit with it stay.`, [
+  const remove = (s: Shop) => showAlert("Remove shop?", `Remove ${s.name} from My shops? Your orders and credit with it stay.`, [
     { text: "Cancel", style: "cancel" },
     { text: "Remove", style: "destructive", onPress: async () => {
       try { await api("/store/my-shops/", { method: "DELETE", body: { shop: s.id } }); setMsg(`${s.name} removed.`); load(); }

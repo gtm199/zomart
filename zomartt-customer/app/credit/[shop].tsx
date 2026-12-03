@@ -1,6 +1,7 @@
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { Alert, Linking, ScrollView, Text, View } from "react-native";
+import { Linking, ScrollView, Text, View } from "react-native";
+import { showAlert } from "../../services/dialog";
 import { Button, Card, Err, Muted, Screen, colors } from "../../components/ui";
 import { api } from "../../services/api";
 
@@ -35,7 +36,7 @@ export default function CreditDetail() {
     if (!row) return;
     const url = `upi://pay?pa=${encodeURIComponent(row.upi_id)}&pn=${encodeURIComponent(row.shop_name)}&am=${Number(row.owed).toFixed(2)}&cu=INR&tn=${encodeURIComponent("Dues")}`;
     try { await Linking.openURL(url); }
-    catch { Alert.alert("No UPI app found", `Pay ₹${row.owed} to ${row.upi_id} from your UPI app, or pay at the shop.`); }
+    catch { showAlert("No UPI app found", `Pay ₹${row.owed} to ${row.upi_id} from your UPI app, or pay at the shop.`); }
   };
 
   if (!row) return <Screen><Err msg={err} /><Muted>Loading...</Muted></Screen>;

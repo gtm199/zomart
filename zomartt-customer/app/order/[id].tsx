@@ -1,6 +1,7 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { Alert, Linking, ScrollView, Text, View } from "react-native";
+import { Linking, ScrollView, Text, View } from "react-native";
+import { showAlert } from "../../services/dialog";
 import { Button, Card, Err, Muted, Screen, colors } from "../../components/ui";
 import { api } from "../../services/api";
 import { STATUS } from "../(tabs)/orders";
@@ -31,7 +32,7 @@ export default function OrderDetail() {
   }, [load]));
 
   const cancel = () =>
-    Alert.alert("Cancel this order?", "You can only cancel before the shop accepts it.", [
+    showAlert("Cancel this order?", "You can only cancel before the shop accepts it.", [
       { text: "No", style: "cancel" },
       { text: "Yes, cancel", style: "destructive", onPress: async () => { try { await api(`/store/orders/${id}/cancel/`, { body: {} }); load(); } catch (e: any) { setErr(e.message); } } },
     ]);
