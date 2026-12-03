@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { StyleProp, View, ViewStyle } from "react-native";
+import { Linking, StyleProp, View, ViewStyle } from "react-native";
 import { WebView, WebViewMessageEvent } from "react-native-webview";
 
 import { MAP_HTML as html, MapState } from "./osmMapHtml";
@@ -45,6 +45,11 @@ export default function OsmMap({ state, onPin, style }: {
         overScrollMode="never"
         setSupportMultipleWindows={false}
         onMessage={onMessage}
+        // links on the map (MapTiler logo, credits) open in the phone's browser, never inside the map
+        onShouldStartLoadWithRequest={(req) => {
+          if (/^https?:/i.test(req.url)) { Linking.openURL(req.url).catch(() => {}); return false; }
+          return true;
+        }}
         style={{ flex: 1, backgroundColor: "#e5e7eb" }}
       />
     </View>

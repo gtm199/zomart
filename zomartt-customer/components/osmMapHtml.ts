@@ -3,9 +3,22 @@
 //   phone: the page talks to the app with window.ReactNativeWebView.postMessage, the app calls window.update(...)
 //   web:   the page talks to the parent page with window.parent.postMessage, the parent sends {osmState} messages
 
-// The map pictures come from OpenStreetMap volunteers. Their own tile server is meant for light use, and the credit line is
-// required. If many people use your app, put the address of a tile service you are allowed to use here (it is one line).
-const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+// Map pictures (tiles). MapTiler is used when EXPO_PUBLIC_MAPTILER_KEY is set (create the key at cloud.maptiler.com,
+// account -> API keys). Its free plan has a monthly limit; the credit line below is required by MapTiler and
+// OpenStreetMap. Without a key the map falls back to OpenStreetMap's volunteer server, which is only for light testing
+// (it blocks apps that use it heavily - "Access blocked").
+// The key is read when the app is built / published (eas update, web export): it ends up inside the app, like every
+// map key. Protect it in MapTiler: allow only your website address (and watch the usage page).
+const MAPTILER_KEY = (process.env.EXPO_PUBLIC_MAPTILER_KEY ?? "").trim();
+const TILES = MAPTILER_KEY
+  ? {
+      url: `https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(MAPTILER_KEY)}`,
+      maxZoom: 20,
+      logo: true,   // MapTiler free plan: the MapTiler logo must be visible on the map and link to maptiler.com
+      attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank">&copy; MapTiler</a> ' +
+        '<a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>',
+    }
+  : { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" };
 
 export type MapMarker = { id: string; lat: number; lng: number; emoji: string; label?: string; smooth?: boolean };
 export type MapState = {
@@ -30,7 +43,19 @@ html,body,#map{height:100%;margin:0;padding:0;background:#e5e7eb}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 var map = L.map("map").setView([26.7855, 79.0215], 14);
-L.tileLayer("${TILE_URL}", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
+var tiles = ${JSON.stringify(TILES)};
+L.tileLayer(tiles.url, { maxZoom: tiles.maxZoom, attribution: tiles.attribution }).addTo(map);
+if (tiles.logo) {
+  var logo = L.control({ position: "bottomleft" });
+  logo.onAdd = function () {
+    var a = L.DomUtil.create("a", "maptiler-logo");
+    a.href = "https://www.maptiler.com/"; a.target = "_blank"; a.rel = "noopener";
+    a.innerHTML = '<img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler logo" style="height:24px;display:block">';
+    L.DomEvent.disableClickPropagation(a);   // tapping the logo never moves the pin
+    return a;
+  };
+  logo.addTo(map);
+}
 var markers = {}, line = null, pinMarker = null, pinMode = false, lastFit = null, lastRecenter = null;
 
 function send(o) {

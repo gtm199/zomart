@@ -102,6 +102,8 @@ services:
     envVars:
       - key: EXPO_PUBLIC_API_URL
         value: /api/v1             # same-site path; the /api/* rewrite below forwards it to kirana-api
+      - key: EXPO_PUBLIC_MAPTILER_KEY   # map pictures (MapTiler key). Read at build time: redeploy after changing it.
+        sync: false
     routes: 
       - type: rewrite
         source: /api/*

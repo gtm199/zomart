@@ -44,8 +44,9 @@ export default function OsmMap({ state, onPin, style }: {
         ref={frame}
         srcDoc={MAP_HTML}
         title="Map"
-        // scripts are needed for the map; no forms, pop-ups or top-level navigation
-        sandbox="allow-scripts"
+        // scripts are needed for the map; links (MapTiler logo, credits) may open in a NEW tab. No forms, and the map
+        // can never navigate this page.
+        sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
         style={{ border: 0, width: "100%", height: "100%", flex: 1, backgroundColor: "#e5e7eb" }}
       />
     </View>
