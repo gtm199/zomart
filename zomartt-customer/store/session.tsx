@@ -17,17 +17,22 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     (async () => {
-      const t = await keep.get("token");
-      const saved = await keep.get("shopper");
-      if (t && saved) {
-        setToken(t);
-        try { setShopper(await api<Shopper>("/store/auth/me/")); }
-        catch (e: any) {
-          if (e?.status === 401) { setToken(null); await keep.del("token"); await keep.del("shopper"); }
-          else setShopper(JSON.parse(saved)); // no internet: stay signed in
+      try {
+        const t = await keep.get("token");
+        const saved = await keep.get("shopper");
+        if (t && saved) {
+          setToken(t);
+          try { setShopper(await api<Shopper>("/store/auth/me/")); }
+          catch (e: any) {
+            if (e?.status === 401) { setToken(null); await keep.del("token"); await keep.del("shopper"); }
+            else setShopper(JSON.parse(saved)); // no internet: stay signed in
+          }
         }
+      } catch {
+        setToken(null);   // saved sign-in could not be read: start signed out (the login screen shows)
+      } finally {
+        setReady(true);   // always: otherwise the sign-in check never runs
       }
-      setReady(true);
     })();
   }, []);
 

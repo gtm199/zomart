@@ -1,4 +1,5 @@
 import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
 
 export const BASE = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 export const WS_BASE = BASE.replace(/\/api\/v1\/?$/, "").replace(/^http/, "ws");   // https://x/api/v1 -> wss://x
@@ -7,11 +8,30 @@ let token: string | null = null;
 export const setToken = (t: string | null) => { token = t; };
 export const getToken = () => token;
 
-export const keep = {
+/** Small saved values (sign-in token, the customer, last address).
+ *  Phones: the phone's secure storage (expo-secure-store).
+ *  Web: expo-secure-store has no web version, so the browser's localStorage is used. It can be blocked (strict privacy
+ *  settings, some private windows): then values are kept in memory for this page only, and nothing ever crashes. */
+const memory = new Map<string, string>();
+const browser = {
+  get: async (k: string): Promise<string | null> => {
+    try { return window.localStorage.getItem(k) ?? memory.get(k) ?? null; } catch { return memory.get(k) ?? null; }
+  },
+  set: async (k: string, v: string): Promise<void> => {
+    memory.set(k, v);
+    try { window.localStorage.setItem(k, v); } catch { /* blocked: memory only */ }
+  },
+  del: async (k: string): Promise<void> => {
+    memory.delete(k);
+    try { window.localStorage.removeItem(k); } catch { /* blocked */ }
+  },
+};
+const phone = {
   get: (k: string) => SecureStore.getItemAsync(k),
   set: (k: string, v: string) => SecureStore.setItemAsync(k, v),
   del: (k: string) => SecureStore.deleteItemAsync(k),
 };
+export const keep = Platform.OS === "web" ? browser : phone;
 
 export class ApiError extends Error {
   constructor(message: string, public status: number, public code?: string) { super(message); }
