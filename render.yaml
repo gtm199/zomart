@@ -2,7 +2,7 @@
 # Product images live on Cloudinary (CLOUDINARY_URL), so the server needs no disk: the container's own files are
 # wiped on every deploy, which is fine because nothing is stored there.
 databases:
-  - name: kirana-db
+  - name: kirana-db-rstp     # must be the exact name of the existing database on Render, or Render creates a new one
     plan: basic-256mb        # use "free" only for a short test: free databases are deleted after 30 days
     #plan: free                 # use "free" only for a short test: free databases are deleted after 30 days
     region: singapore        # the closest Render region to India
@@ -40,23 +40,23 @@ services:
         value: "0"
       - key: POSTGRES_HOST
         fromDatabase:
-          name: kirana-db
+          name: kirana-db-rstp
           property: host
       - key: POSTGRES_PORT
         fromDatabase:
-          name: kirana-db
+          name: kirana-db-rstp
           property: port
       - key: POSTGRES_DB
         fromDatabase:
-          name: kirana-db
+          name: kirana-db-rstp
           property: database
       - key: POSTGRES_USER
         fromDatabase:
-          name: kirana-db
+          name: kirana-db-rstp
           property: user
       - key: POSTGRES_PASSWORD
         fromDatabase:
-          name: kirana-db
+          name: kirana-db-rstp
           property: password
       # Render asks you for these when you create the Blueprint (they are not stored in the file):
       - key: DJANGO_SUPERUSER_USERNAME
