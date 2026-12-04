@@ -170,7 +170,7 @@ else:
     # Development: the email is printed in the server window instead of being sent.
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Zomartt <no-reply@localhost>")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Krimartt <no-reply@localhost>")
 
 # ---- live tracking (WebSocket) ----
 ASGI_APPLICATION = "config.asgi.application"

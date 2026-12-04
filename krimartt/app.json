@@ -1,0 +1,75 @@
+{
+  "expo": {
+    "name": "Krimartt",
+    "slug": "krimartt",
+    "scheme": "krimartt",
+    "version": "1.0.1",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Krimartt to use the camera to scan product barcodes.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": false
+          }
+        }
+      ],
+      "expo-sqlite",
+      "expo-sharing",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "backgroundColor": "#86498E",
+          "resizeMode": "contain"
+        }
+      ],
+      "expo-image",
+      "@react-native-community/datetimepicker"
+    ],
+    "android": {
+      "package": "com.krimartt.shop",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundImage": "./assets/adaptive-background.png",
+        "monochromeImage": "./assets/adaptive-monochrome.png",
+        "backgroundColor": "#86498E"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.CAMERA"
+      ]
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "b27fe16c-1ce6-401d-b1f4-d0bd81f50201"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.krimartt.shop"
+    },
+    "owner": "gtm199",
+    "updates": {
+      "url": "https://u.expo.dev/b27fe16c-1ce6-401d-b1f4-d0bd81f50201"
+    }
+  }
+}

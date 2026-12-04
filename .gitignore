@@ -9,5 +9,5 @@ db.sqlite3
 backend/media/
 backend/staticfiles/
 backups/
-mobile/node_modules/
-mobile/.expo/
+krimartt/node_modules/
+krimartt/.expo/

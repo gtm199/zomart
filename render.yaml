@@ -96,7 +96,7 @@ services:
   - type: web
     name: zomartt-customer-web
     runtime: static
-    rootDir: zomartt-customer
+    rootDir: krimartt-customer   # folder renamed from zomartt-customer; the service name above stays
     buildCommand: npm install && npx expo export --platform web
     staticPublishPath: dist
     envVars:

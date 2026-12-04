@@ -5,7 +5,9 @@ One central product catalogue, many independent vendor shops. Django + DRF + Pos
 ```
 grocery-saas/
   backend/            Django project (config, apps, services, tests)
-  mobile/             Expo app (login, billing + barcode scan, catalogue, stock, customers, today)
+  krimartt/           Expo vendor app "Krimartt" (login, billing + barcode scan, catalogue, stock, customers, today)
+  krimartt-customer/  Expo customer app + customer website "Krimartt Customer"
+  krimartt-delivery/  Expo delivery app "Krimartt Delivery"
   docs/ARCHITECTURE.md
   docker-compose.yml          development (db + backend)
   docker-compose.prod.yml     production-style (gunicorn)
